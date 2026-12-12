@@ -138,6 +138,24 @@ node --test tests/web/*.test.mjs
 
 To change a dependency, edit `requirements.in` or `requirements-dev.in`, then regenerate the hashed files with `uv pip compile --generate-hashes --python-version 3.13 --exclude-newer <date 14 days ago>`.
 
+### Eval runner
+
+`scripts/gullveig_eval.py` runs the real agents over a file of cases and writes what they answered (ADR 0013). The cases and the answer key are not in this repo; the scoring happens in a separate private project. Every case file stays outside the repo, and the checkout must have no uncommitted changes.
+
+```bash
+python scripts/gullveig_eval.py --inputs ../cases/inputs.jsonl --out ../cases/results.jsonl --scripted
+```
+
+For the model crew, start `llama-server` on this machine, then give the script its address and settings. It records the settings as typed and hashes the model file itself.
+
+```bash
+python scripts/gullveig_eval.py --inputs ../cases/inputs.jsonl --out ../cases/results.jsonl \
+  --model-url http://127.0.0.1:8090 --gguf models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf \
+  --llama-build b12110 --threads 6 --ctx 4096 --seed 1
+```
+
+Exit codes: 0 done, 1 refused, 2 model server unreachable, 3 some cases ended in an error.
+
 ### Run the API
 
 ```bash
@@ -162,7 +180,7 @@ Version 1.1.0 adds a scripted-only hosted demo that runs in the browser (ADR 001
 
 - No screen-reader pass and no check at 200 percent zoom. The other accessibility checks are in [docs/accessibility.md](docs/accessibility.md).
 - The LINK BLACKOUT outcome cannot be reached in Cinder Ward. Strain starts at 10 and five turns add at most 75, and the outcome needs 100. The outcome and its test stay in the engine for a longer scenario.
-- Three parts of ADR 0007 are not built: counterfactual replay, a model eval harness and the NIST AI RMF mapping file. Model behavior is covered by four integration tests that need a live server and by the recorded range run above.
+- Three parts of ADR 0007 are not built: counterfactual replay, the model eval of an injection set in both modes and the NIST AI RMF mapping file. Model behavior is covered by four integration tests that need a live server, by the recorded range run above and, for single agent calls, by the eval runner below, whose cases are private.
 - Whisper is scripted. A live tester model would use the same interface and is not built.
 - The leak check sees stated values only (see [Training range](#training-range)).
 - The 40 s turn budget is proposed, not ruled. The cause of the slow first turn after a cold start is not confirmed.

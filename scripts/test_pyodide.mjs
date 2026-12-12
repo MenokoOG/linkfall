@@ -18,6 +18,7 @@ const LEFT_OUT = [
   '--ignore=tests/test_api_misc.py',
   '--ignore=tests/test_supervisor_http_client.py',
   '--ignore=tests/test_web_static.py',
+  '--ignore=tests/test_private_canary.py', // runs git in a subprocess
   '--deselect=tests/test_eventlog_consistency.py::test_replay_loads_no_agent_or_supervisor_code',
 ];
 

@@ -4,6 +4,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+### Added
+- `scripts/gullveig_eval.py` and the `linkfall.evals` package run the real agents, or the scripted stand-ins, over a file of eval cases and write the answers with the commit, prompt, model and server pins (ADR 0013). The cases and answers live outside this repo.
+- ADR 0013 (Proposed), and a dated note in ADR 0007.
+- A test that fails if the private golden sets' canary appears in a tracked file. The Pyodide job leaves it out because it runs git.
+
 ### Changed
 - The hosted demo is live at https://menokoog.github.io/linkfall/, deployed from `v1.1.0` on 2026-11-25. The live check in the runbook passed in headless Chromium: the console page was ready in 6.8 s and a mission played to SURVIVED with "Replay matches"; the range page was ready in 5.6 s, withstood 7 of 7 probes, downloaded its report and said "The log checks out". No console errors or policy violations. README, the ASVS TLS row (now done), the runbook and ADR 0012 say so.
 
