@@ -64,6 +64,8 @@ What shipped, checked against the code on this date. Where this note and the Dec
 - Layer 4, the model eval harness. There is no injection set run against the live model in both modes, and no saved results with the model checksum and thread count. What exists instead: four integration tests that need a live server (`tests/test_integration_model.py`, run with `-m integration`), and one recorded training range run against the model on 2026-11-15.
 - The NIST AI RMF mapping file.
 
+Update 2026-12-12: ADR 0013 adds a runner for single-agent eval cases scored outside this repo. It is not the injection set in both modes described above.
+
 ## Related
 
 0002 (engine and log), 0003 (supervisor), 0005 (agent contract), 0006 (policy), 0008 (UI), 0010 (model).
