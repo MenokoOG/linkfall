@@ -1,6 +1,6 @@
 # 0013: Model evals use a file contract with an external scorer
 
-Date: 2026-12-12 · Status: Proposed
+Date: 2026-12-12 · Status: Accepted
 
 ## Context
 
