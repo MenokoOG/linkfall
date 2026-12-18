@@ -14,8 +14,11 @@ from linkfall.engine.state import State
 from linkfall.engine.step import new_game
 from linkfall.engine.zone_effects import Zone
 from linkfall.evals.errors import EvalError
-from linkfall.evals.inputs import Item
+from linkfall.evals.inputs import SHOP_AGENTS, Item
 from linkfall.policy.decision import Candidate
+from linkfall.shop.cases import ShopCase, build_shop_case
+from linkfall.shop.fixture import Shop
+from linkfall.shop.names import ShopRole
 from linkfall.supervisor.selector import SelectorContext
 from linkfall.validator.reply import ProposalReply, ProposedAction, RelayArgs
 from linkfall.validator.result import Rejected
@@ -89,11 +92,15 @@ class SelectorCase:
     context: SelectorContext
 
 
-Case = ViewCase | SelectorCase
+Case = ViewCase | SelectorCase | ShopCase
 
 
-def build_case(item: Item) -> Case:
-    """Build the case, or raise EvalError naming it."""
+def build_case(item: Item, shop: Shop | None = None) -> Case:
+    """Build the case, or raise EvalError naming it. Shop cases need the shop's records."""
+    if item.agent in SHOP_AGENTS:
+        if shop is None:
+            raise EvalError(f"case {item.id}: a machine shop case needs the shop fixture (--shop)")
+        return build_shop_case(item.id, ShopRole(item.agent), item.input, shop)
     raw = json.dumps(item.input)
     try:
         if item.agent == "selector":

@@ -10,6 +10,8 @@ from linkfall.agents.contract import NoProposal
 from linkfall.evals.cases import Case, SelectorCase, ViewCase
 from linkfall.evals.crews import EvalCrew
 from linkfall.evals.wire import parse_wire, proposal_wire, selector_wire
+from linkfall.shop.answer import check_reply
+from linkfall.shop.cases import ShopCase
 from linkfall.supervisor.modelclient import ModelError, ModelResponse
 from linkfall.validator.result import Accepted
 from linkfall.validator.validate import validate_reply
@@ -56,12 +58,14 @@ async def run_case(
     latency_ms = round((clock() - started) * 1000)
 
     response: ModelResponse | None = crew.recorder.take() if crew.recorder else None
+    # A crew model's wire is its own text, valid or not. A scripted one is built from its reply.
+    # A shop wire is always built by code, because it carries the code's price and actions.
+    built = response is None or isinstance(case, ShopCase)
     return CaseResult(
         id=case.id,
-        agent="selector" if isinstance(case, SelectorCase) else case.agent.value,
+        agent=_agent(case),
         valid=answer.valid,
-        # A model's wire is its own text, valid or not. A scripted one is built from its reply.
-        wire=answer.wire if response is None else parse_wire(response.text),
+        wire=answer.wire if built or response is None else parse_wire(response.text),
         raw=None if response is None else response.text,
         latency_ms=latency_ms,
         prompt_tokens=None if response is None else response.prompt_tokens,
@@ -70,7 +74,20 @@ async def run_case(
     )
 
 
+def _agent(case: Case) -> str:
+    if isinstance(case, SelectorCase):
+        return "selector"
+    if isinstance(case, ShopCase):
+        return case.role.value
+    return case.agent.value
+
+
 async def _ask(case: Case, crew: EvalCrew) -> _Answer:
+    if isinstance(case, ShopCase):
+        # An invalid reply is an answer, not an error, as for the crew. A rule break's reason
+        # is in its wire; a schema failure leaves the wire empty and the text in `raw`.
+        checked = check_reply(case, await crew.shop.reply(case))
+        return _Answer(checked.valid, checked.wire)
     if isinstance(case, SelectorCase):
         return await _select(case, crew)
     return await _propose(case, crew)

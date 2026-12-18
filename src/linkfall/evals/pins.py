@@ -8,8 +8,10 @@ from pathlib import Path
 
 from linkfall.agents import prompts
 from linkfall.evals.errors import EvalError
+from linkfall.shop import prompts as shop_prompts
 
 PROMPT_KEY = "agents/prompts.py"
+SHOP_PROMPT_KEY = "shop/prompts.py"
 _GIT_TIMEOUT_S = 30.0
 
 Git = Callable[[Path, tuple[str, ...]], str]
@@ -47,5 +49,8 @@ def file_sha256(path: Path) -> str:
         raise EvalError(f"cannot read {path}: {exc.strerror}") from exc
 
 
-def prompt_hashes() -> dict[str, str]:
+def prompt_hashes(*, shop: bool = False) -> dict[str, str]:
+    """The prompt file the run's agents use: the crew's, or the shop roles'."""
+    if shop:
+        return {SHOP_PROMPT_KEY: file_sha256(Path(shop_prompts.__file__))}
     return {PROMPT_KEY: file_sha256(Path(prompts.__file__))}

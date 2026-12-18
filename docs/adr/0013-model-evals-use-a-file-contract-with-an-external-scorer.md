@@ -40,6 +40,8 @@ Per ADR 0007, model evals run locally and on demand. They don't gate CI until 20
 - Con: a change to `prompts.py`, including a comment, stops scoring until the set is reviewed again.
 - Undo: easy. The `evals` package, one script and their tests. No game code uses them.
 
+Update 2026-12-18: ADR 0014 (Proposed) adds machine shop roles to the same runner, with their own contract and a `--shop` fixture folder.
+
 ## Related
 
 0005 (agent contract), 0006 (policy and selector), 0007 (replay and evals), 0010 (model).
