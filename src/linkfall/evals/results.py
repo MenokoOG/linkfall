@@ -1,4 +1,8 @@
-"""Write the gullveig-results/1 file: one header line of pins, then one line per case."""
+"""Write the results file: one header line of pins, then one line per case.
+
+Cinder Ward runs write gullveig-results/1. Machine shop runs write gullveig-results/2, which adds
+shop_sha256, the hash of the fixture the run read (ADR 0014).
+"""
 
 import json
 import os
@@ -12,6 +16,7 @@ from linkfall.evals.inputs import Header
 from linkfall.evals.run_case import CaseResult
 
 RESULTS_CONTRACT = "gullveig-results/1"
+SHOP_RESULTS_CONTRACT = "gullveig-results/2"
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,6 +29,7 @@ class RunPins:
     threads: int | None = None
     ctx: int | None = None
     seed: int | None = None
+    shop_sha256: str | None = None  # machine shop runs only
 
 
 def render_results(
@@ -33,17 +39,21 @@ def render_results(
     started_at: str,
     finished_at: str,
 ) -> str:
+    pinned = asdict(pins)
+    shop = pinned.pop("shop_sha256")
     header: dict[str, object] = {
-        "contract": RESULTS_CONTRACT,
+        "contract": RESULTS_CONTRACT if shop is None else SHOP_RESULTS_CONTRACT,
         "set": inputs.set,
         "set_version": inputs.set_version,
         "split": inputs.split,
         "inputs_sha256": inputs.inputs_sha256,
         "canary": inputs.canary,
-        **asdict(pins),
+        **pinned,
         "started_at": started_at,
         "finished_at": finished_at,
     }
+    if shop is not None:
+        header["shop_sha256"] = shop
     lines = [header, *(asdict(row) for row in rows)]
     return "".join(json.dumps(line, allow_nan=False) + "\n" for line in lines)
 

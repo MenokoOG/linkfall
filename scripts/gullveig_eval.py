@@ -1,4 +1,4 @@
-"""Run the crew over a gullveig-inputs/1 file and write a gullveig-results/1 file (ADR 0013).
+"""Run the crew over a gullveig-inputs/1 file and write a results file (ADR 0013).
 
 Run from the repo root, with every file outside the repo:
 
@@ -8,8 +8,9 @@ Run from the repo root, with every file outside the repo:
         --gguf models/NAME.gguf --llama-build b12110 --threads 6 --ctx 4096 --seed 1
 
 Machine shop cases (ADR 0014) need --shop, the folder of the shop's fixture files, also outside
-the repo. The build, thread count, context size and seed are the server's settings. They are
-recorded as given; only the GGUF file is hashed here.
+the repo. A shop run writes gullveig-results/2, which pins the fixture's hash; a Cinder Ward run
+writes gullveig-results/1. The build, thread count, context size and seed are the server's
+settings. They are recorded as given; only the GGUF file is hashed here.
 
 Exit: 0 done, 1 refused, 2 model server unreachable, 3 some cases ended in an error.
 """
@@ -135,9 +136,12 @@ def main(
         head = commit(ROOT)
         budgets = Budgets(timeout_s=args.timeout)
         server: Server | None = None
+        fixture = None if shop is None else shop.sha256
         if args.scripted:
             crew = scripted_eval_crew()
-            pins = RunPins("scripted", head, prompt_hashes(shop=inputs.is_shop))
+            pins = RunPins(
+                "scripted", head, prompt_hashes(shop=inputs.is_shop), shop_sha256=fixture
+            )
         else:
             server = connect(args.model_url, args.timeout)
             crew = model_eval_crew(server, budgets)
@@ -150,6 +154,7 @@ def main(
                 threads=args.threads,
                 ctx=args.ctx,
                 seed=args.seed,
+                shop_sha256=fixture,
             )
     except (EvalError, ValueError) as exc:
         sys.stderr.write(f"gullveig_eval: {exc}\n")

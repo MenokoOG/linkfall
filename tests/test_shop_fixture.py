@@ -1,3 +1,4 @@
+import hashlib
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,17 @@ def test_loads_and_pins_the_records(tmp_path: Path) -> None:
     assert load_shop(write_fixture(tmp_path / "b")).sha256 == shop.sha256
     changed = write_fixture(tmp_path / "c", {"schedule.json": {"as_of": "2026-02-02", "jobs": []}})
     assert load_shop(changed).sha256 != shop.sha256
+
+
+def test_fixture_hash_is_the_published_formula(tmp_path: Path) -> None:
+    """Gullveig sets pin this value (shop_sha256), so the formula is a contract: for each file in
+    name order, "NAME\\0SHA256-OF-ITS-BYTES\\n", then sha256 of all of that."""
+    folder = write_fixture(tmp_path / "a")
+    lines = "".join(
+        f"{p.name}\0{hashlib.sha256(p.read_bytes()).hexdigest()}\n"
+        for p in sorted(folder.iterdir())
+    )
+    assert load_shop(folder).sha256 == hashlib.sha256(lines.encode()).hexdigest()
 
 
 def test_refused_inside_a_checkout() -> None:

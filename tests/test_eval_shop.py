@@ -15,6 +15,7 @@ from linkfall.evals.errors import EvalError
 from linkfall.evals.inputs import Item, read_inputs
 from linkfall.evals.pins import prompt_hashes
 from linkfall.evals.run_case import run_case
+from linkfall.shop.fixture import load_shop
 from linkfall.supervisor.budgets import Budgets
 from shop_support import FIELDS, INTAKE, ShopFakeServer, make_shop, rfq, write_fixture
 
@@ -130,6 +131,8 @@ def test_script_runs_a_shop_set(tmp_path: Path, capsys: pytest.CaptureFixture[st
     assert run([*base, "--shop", str(fixture)]) == 0
     head, *lines = (json.loads(line) for line in out.read_text(encoding="utf-8").splitlines())
     assert list(head["prompt_sha256"]) == ["shop/prompts.py"]
+    assert head["contract"] == "gullveig-results/2"
+    assert head["shop_sha256"] == load_shop(fixture).sha256
     assert [line["agent"] for line in lines] == ["intake", "router", "estimator"]
 
     crew_inputs = write_inputs(tmp_path / "crew.jsonl")
