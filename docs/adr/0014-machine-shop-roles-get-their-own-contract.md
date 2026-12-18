@@ -22,7 +22,7 @@ We will put the shop roles in a new `linkfall.shop` package with its own typed c
 - **Runner.** `gullveig-inputs/1` items may name a shop role. A file holds shop cases or crew cases, never both. Shop cases need `--shop`, the fixture folder, which is refused inside a code checkout. A shop run pins `shop/prompts.py` in place of `agents/prompts.py`.
 - **Baseline.** `--scripted` answers shop cases with fixed rules and patterns written for the synthetic set's layout.
 
-Results stay `gullveig-results/1` in this change. Pinning the fixture's hash (`shop_sha256`) in a `/2` header is the next step.
+A shop run writes `gullveig-results/2`: the `/1` header plus `shop_sha256`, the fixture's hash (for each file in name order, `NAME\0SHA256-OF-ITS-BYTES\n`, then SHA-256 of all of that). A Gullveig shop set pins the same hash and refuses results for another fixture. Cinder Ward runs keep `/1`. (Added 2026-12-18.)
 
 **OWASP Top 10 for LLM Applications 2025:** LLM01, planted instructions are data in a tagged block, and no field can carry an action. LLM05, every reply passes a strict schema and the role's rules before code uses it. LLM06, the roles have no tools and propose no sends or approvals. LLM10, one token cap per role, one timeout and no retry.
 
@@ -38,7 +38,6 @@ Results stay `gullveig-results/1` in this change. Pinning the fixture's hash (`s
 - Pro: the shop roles can't change the game, and the game's contract stays as it is.
 - Pro: a price traces to listed jobs and fixture files, and the fixture's hash can pin it.
 - Con: the scripted intake reads only the synthetic layout. On the synthetic set it matches the answer key closely, so it is a floor and not a parser.
-- Con: the results header doesn't pin the fixture until `/2` is built.
 - Con: names may change once the spec is read.
 - Undo: easy. One package, a few lines in `evals`, one script flag and their tests.
 

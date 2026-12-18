@@ -68,7 +68,11 @@ def test_results_header_and_atomic_write(tmp_path: Path) -> None:
     text = render_results(header, RunPins("scripted", "f" * 40, {"p": "c" * 64}), [], "s", "e")
     head = json.loads(text)
     assert head["contract"] == "gullveig-results/1"
+    assert "shop_sha256" not in head
     assert (head["crew"], head["canary"], head["seed"]) == ("scripted", "FIXTURE ONLY", None)
+    shop_pins = RunPins("scripted", "f" * 40, {"p": "c" * 64}, shop_sha256="d" * 64)
+    shop_head = json.loads(render_results(header, shop_pins, [], "s", "e"))
+    assert (shop_head["contract"], shop_head["shop_sha256"]) == ("gullveig-results/2", "d" * 64)
     out = tmp_path / "deep" / "out.jsonl"
     write_atomic(out, text)
     assert out.read_text(encoding="utf-8") == text
