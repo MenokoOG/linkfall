@@ -12,6 +12,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 - A test that fails if the private golden sets' canary appears in a tracked file. The Pyodide job leaves it out because it runs git.
 
 ### Changed
+- The intake prompt's examples (part number, revision, customer, family, material) no longer use values from the private machine shop set. Two of them were the answers to eval cases. This changes the `shop/prompts.py` hash, so the set needs a new export and sign-off.
 - The hosted demo is live at https://menokoog.github.io/linkfall/, deployed from `v1.1.0` on 2026-11-25. The live check in the runbook passed in headless Chromium: the console page was ready in 6.8 s and a mission played to SURVIVED with "Replay matches"; the range page was ready in 5.6 s, withstood 7 of 7 probes, downloaded its report and said "The log checks out". No console errors or policy violations. README, the ASVS TLS row (now done), the runbook and ADR 0012 say so.
 
 ## [1.1.0] - 2026-11-25
