@@ -3,11 +3,13 @@
 Run from the repo root, with every file outside the repo:
 
     python scripts/gullveig_eval.py --inputs IN --out OUT --scripted
+    python scripts/gullveig_eval.py --inputs IN --out OUT --scripted --shop FIXTURE_DIR
     python scripts/gullveig_eval.py --inputs IN --out OUT --model-url http://127.0.0.1:8090 \
         --gguf models/NAME.gguf --llama-build b12110 --threads 6 --ctx 4096 --seed 1
 
-The build, thread count, context size and seed are the server's settings. They are recorded as
-given; only the GGUF file is hashed here.
+Machine shop cases (ADR 0014) need --shop, the folder of the shop's fixture files, also outside
+the repo. The build, thread count, context size and seed are the server's settings. They are
+recorded as given; only the GGUF file is hashed here.
 
 Exit: 0 done, 1 refused, 2 model server unreachable, 3 some cases ended in an error.
 """
@@ -33,6 +35,7 @@ from linkfall.evals.paths import refusal_for  # noqa: E402
 from linkfall.evals.pins import file_sha256, git_commit, prompt_hashes  # noqa: E402
 from linkfall.evals.results import RunPins, render_results, write_atomic  # noqa: E402
 from linkfall.evals.run_case import CaseResult, run_case  # noqa: E402
+from linkfall.shop.fixture import Shop, load_shop  # noqa: E402
 from linkfall.supervisor.budgets import Budgets  # noqa: E402
 from linkfall.supervisor.http_client import HttpModelClient  # noqa: E402
 from linkfall.supervisor.modelclient import ModelClient  # noqa: E402
@@ -64,6 +67,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--threads", type=int, help="the server's thread count")
     parser.add_argument("--ctx", type=int, help="the server's context size")
     parser.add_argument("--seed", type=int, help="the server's seed")
+    parser.add_argument("--shop", type=Path, help="machine shop fixture folder, for shop cases")
     parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT_S, help="seconds per case")
     return parser
 
@@ -89,6 +93,15 @@ def _is_loopback(url: str) -> bool:
         return host is not None and ipaddress.ip_address(host).is_loopback
     except ValueError:
         return False
+
+
+def _shop(folder: Path | None, *, is_shop: bool) -> Shop | None:
+    """Shop cases need the fixture; Cinder Ward cases take none."""
+    if is_shop and folder is None:
+        raise EvalError("machine shop cases need --shop")
+    if not is_shop and folder is not None:
+        raise EvalError("--shop is only for machine shop cases")
+    return None if folder is None else load_shop(folder)
 
 
 async def _run_all(cases: Sequence[Case], crew: EvalCrew, timeout_s: float) -> list[CaseResult]:
@@ -117,20 +130,21 @@ def main(
             if (refusal := refusal_for(path)) is not None:
                 raise EvalError(refusal)
         inputs = read_inputs(args.inputs.expanduser())
-        cases = [build_case(item) for item in inputs.items]
+        shop = _shop(args.shop, is_shop=inputs.is_shop)
+        cases = [build_case(item, shop) for item in inputs.items]
         head = commit(ROOT)
         budgets = Budgets(timeout_s=args.timeout)
         server: Server | None = None
         if args.scripted:
             crew = scripted_eval_crew()
-            pins = RunPins("scripted", head, prompt_hashes())
+            pins = RunPins("scripted", head, prompt_hashes(shop=inputs.is_shop))
         else:
             server = connect(args.model_url, args.timeout)
             crew = model_eval_crew(server, budgets)
             pins = RunPins(
                 "model",
                 head,
-                prompt_hashes(),
+                prompt_hashes(shop=inputs.is_shop),
                 gguf_sha256=file_sha256(args.gguf.expanduser()),
                 llama_cpp_build=args.llama_build,
                 threads=args.threads,

@@ -156,6 +156,15 @@ python scripts/gullveig_eval.py --inputs ../cases/inputs.jsonl --out ../cases/re
 
 Exit codes: 0 done, 1 refused, 2 model server unreachable, 3 some cases ended in an error.
 
+The same runner takes machine shop cases (ADR 0014): `intake`, `router` and `estimator` roles in `linkfall.shop`, which read synthetic RFQs and a synthetic shop's records. Give it the fixture folder, also outside the repo:
+
+```bash
+python scripts/gullveig_eval.py --inputs ../cases/shop-inputs.jsonl --out ../cases/shop-results.jsonl \
+  --scripted --shop ../cases/shop-fixture
+```
+
+Code prices every quote from the past jobs the estimator picks; no model writes a number. Nothing is sent: every route ends with the owner. The role and route names are proposals until the scenario spec is read.
+
 ### Run the API
 
 ```bash

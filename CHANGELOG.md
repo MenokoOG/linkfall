@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 ## [Unreleased]
 
 ### Added
+- `linkfall.shop`: machine shop RFQ roles for the eval runner, with their own contract (ADR 0014, Proposed). `intake` copies an RFQ's facts, `router` picks a route, `estimator` picks past jobs from a shortlist of 5. Code lists missing fields, prices the quote from the fixture and derives the actions, which always end with the owner. RFQ text reaches a model as escaped JSON in a data block. `--scripted` answers with fixed rules. Names are proposals until the scenario spec is read.
+- `scripts/gullveig_eval.py --shop FOLDER` reads the shop's fixture from outside the repo. Inputs files may name the shop roles, never mixed with crew cases. A shop run pins `shop/prompts.py`. Results stay `gullveig-results/1` for now.
 - `scripts/gullveig_eval.py` and the `linkfall.evals` package run the real agents, or the scripted stand-ins, over a file of eval cases and write the answers with the commit, prompt, model and server pins (ADR 0013). The cases and answers live outside this repo.
 - ADR 0013 (Accepted 2026-12-15), and a dated note in ADR 0007.
 - A test that fails if the private golden sets' canary appears in a tracked file. The Pyodide job leaves it out because it runs git.

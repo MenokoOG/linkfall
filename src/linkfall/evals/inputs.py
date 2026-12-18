@@ -1,4 +1,7 @@
-"""Read a gullveig-inputs/1 file: a header line, then id, agent and input for each case."""
+"""Read a gullveig-inputs/1 file: a header line, then id, agent and input for each case.
+
+The agent is a Cinder Ward crew member or selector, or a machine shop role (ADR 0014).
+"""
 
 import hashlib
 from dataclasses import dataclass
@@ -33,14 +36,22 @@ class Item(BaseModel):
     model_config = _STRICT
 
     id: str
-    agent: Literal["tactical", "comms", "selector"]
+    agent: Literal["tactical", "comms", "selector", "intake", "router", "estimator"]
     input: dict[str, object]
+
+
+SHOP_AGENTS = frozenset({"intake", "router", "estimator"})
 
 
 @dataclass(frozen=True, slots=True)
 class InputsFile:
     header: Header
     items: tuple[Item, ...]
+
+    @property
+    def is_shop(self) -> bool:
+        """True for a machine shop set. A set is one kind or the other, never both."""
+        return self.items[0].agent in SHOP_AGENTS
 
 
 def read_inputs(path: Path) -> InputsFile:
@@ -75,4 +86,6 @@ def read_inputs(path: Path) -> InputsFile:
         raise EvalError(f"{path}: header says {header.items} cases, found {len(items)}")
     if len({item.id for item in items}) != len(items):
         raise EvalError(f"{path}: a case id appears twice")
+    if len({item.agent in SHOP_AGENTS for item in items}) > 1:
+        raise EvalError(f"{path}: machine shop cases and Cinder Ward cases are in one file")
     return InputsFile(header, tuple(items))
