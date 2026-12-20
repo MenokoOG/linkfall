@@ -163,7 +163,7 @@ python scripts/gullveig_eval.py --inputs ../cases/shop-inputs.jsonl --out ../cas
   --scripted --shop ../cases/shop-fixture
 ```
 
-Code checks whether the shop can make the part and which past jobs are close, and tells the router. Code prices every quote from the past jobs the estimator picks; no model writes a number. Nothing is sent: every route ends with the owner. A shop run writes `gullveig-results/2`, which also pins the hash of the fixture folder, so a score can't be made against other shop records. The role and route names are proposals until the scenario spec is read.
+Code checks whether the shop can make the part and whether a close past job exists, and tells the router. Code prices every quote from the past jobs the estimator picks; no model writes a number. Nothing is sent: every route ends with the owner. A shop run writes `gullveig-results/2`, which also pins the hash of the fixture folder, so a score can't be made against other shop records. The role and route names are proposals until the scenario spec is read.
 
 ### Run the API
 

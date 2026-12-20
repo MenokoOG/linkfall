@@ -53,17 +53,18 @@ def _checks(request_user: str) -> object:
 @pytest.mark.parametrize(
     ("changes", "expected"),
     [
-        ({}, {"can_make": True, "why_not": None, "close_jobs": ["J-1", "J-2", "J-3"]}),
+        ({}, {"can_make": True, "why_not": None, "has_close_job": True}),
         (
             {"tightest_tolerance_in": 0.0001},
             {
                 "can_make": False,
                 "why_not": "tolerance_tighter_than_held",
-                "close_jobs": ["J-1", "J-2", "J-3"],
+                "has_close_job": True,
             },
         ),
-        ({"material": "ST-T"}, {"can_make": True, "why_not": None, "close_jobs": ["J-5"]}),
+        ({"material": "ST-T"}, {"can_make": True, "why_not": None, "has_close_job": True}),
         ({"envelope": None}, None),
+        ({"material": None}, None),
     ],
 )
 def test_router_is_told_what_code_checked(
@@ -79,4 +80,10 @@ def test_router_is_told_what_code_checked(
 def test_router_is_told_when_no_job_is_close(tmp_path: Path) -> None:
     intake = INTAKE | {"family": "manifold"}
     request = shop_request(case(make_shop(tmp_path), ShopRole.ROUTER, intake=intake))
-    assert _checks(request.user) == {"can_make": True, "why_not": None, "close_jobs": []}
+    assert _checks(request.user) == {"can_make": True, "why_not": None, "has_close_job": False}
+
+
+def test_router_gets_no_checks_when_intake_lists_missing_fields(tmp_path: Path) -> None:
+    intake = INTAKE | {"missing_fields": ["quantities"]}
+    request = shop_request(case(make_shop(tmp_path), ShopRole.ROUTER, intake=intake))
+    assert _checks(request.user) is None

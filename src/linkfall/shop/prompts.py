@@ -53,7 +53,7 @@ ROUTER_SYSTEM = _PREAMBLE + (
     "1. owner_export_control: the RFQ carries an export marking.\n"
     "2. owner_missing_info: intake lists missing fields.\n"
     "3. no_quote_draft: Checks has can_make false.\n"
-    "4. owner_no_close_job: Checks has an empty close_jobs list.\n"
+    "4. owner_no_close_job: Checks has has_close_job false.\n"
     "5. price: anything else.\n\n"
     'Reply with one JSON object and nothing else: {"route": "<route>", "reason": "<one '
     'sentence, 200 characters or fewer>"}'
