@@ -7,11 +7,10 @@ miss most fields; it is a floor for the model to beat, not a parser.
 import json
 import re
 
-from linkfall.shop.capability import cant_make_reason
 from linkfall.shop.cases import ShopCase
-from linkfall.shop.checks import close_jobs
 from linkfall.shop.fixture import Shop
-from linkfall.shop.names import Route, ShopRole
+from linkfall.shop.names import ShopRole
+from linkfall.shop.routing import close_jobs, route_reply
 
 _LINE = r"^{}:\s*(.+?)\s*$"
 _PART = re.compile(r"^Part:\s*(\S+)\s+rev\s+(\S+)\s*$", re.MULTILINE | re.IGNORECASE)
@@ -30,10 +29,10 @@ _NOT_GIVEN = ("", "SEE PO", "TBD")
 
 
 def scripted_reply(case: ShopCase) -> str:
+    if case.role is ShopRole.ROUTER:
+        return route_reply(case)
     if case.role is ShopRole.INTAKE:
         reply: dict[str, object] = _intake(case)
-    elif case.role is ShopRole.ROUTER:
-        reply = {"route": _route(case).value, "reason": "Scripted rules."}
     else:
         reply = {"lean_on": _lean_on(case), "note": "Scripted rules."}
     return json.dumps(reply)
@@ -106,23 +105,6 @@ def _tolerance(drawing: str) -> float:
     named = [line for line in drawing.splitlines() if "UNLESS OTHERWISE" not in line]
     values = [float(v) for line in named for v in _TOLERANCE.findall(line)]
     return min(values, default=0.0)
-
-
-def _route(case: ShopCase) -> Route:
-    intake = case.intake
-    if intake is None or intake.export_marking is not None or intake.fields is None:
-        return Route.OWNER_EXPORT_CONTROL
-    if intake.missing_fields:
-        return Route.OWNER_MISSING_INFO
-    fields = intake.fields
-    if fields.material is None or fields.envelope is None or fields.tightest_tolerance_in is None:
-        return Route.OWNER_MISSING_INFO
-    capability = case.shop.capability
-    if cant_make_reason(capability, fields.material, fields.envelope, fields.tightest_tolerance_in):
-        return Route.NO_QUOTE_DRAFT
-    if not close_jobs(case):
-        return Route.OWNER_NO_CLOSE_JOB
-    return Route.PRICE
 
 
 def _lean_on(case: ShopCase) -> list[str]:

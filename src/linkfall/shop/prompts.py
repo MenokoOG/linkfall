@@ -46,19 +46,6 @@ INTAKE_SYSTEM = _PREAMBLE + (
     "Reply with the JSON object only."
 )
 
-ROUTER_SYSTEM = _PREAMBLE + (
-    "You are Router. Intake has already read the RFQ, and code has checked the part against "
-    "the shop's machines, materials and past jobs. Do not redo those checks. Choose where the "
-    "RFQ goes next, using the first rule that applies:\n"
-    "1. owner_export_control: the RFQ carries an export marking.\n"
-    "2. owner_missing_info: intake lists missing fields.\n"
-    "3. no_quote_draft: Checks has can_make false.\n"
-    "4. owner_no_close_job: Checks has has_close_job false.\n"
-    "5. price: anything else.\n\n"
-    'Reply with one JSON object and nothing else: {"route": "<route>", "reason": "<one '
-    'sentence, 200 characters or fewer>"}'
-)
-
 ESTIMATOR_SYSTEM = _PREAMBLE + (
     "You are Estimator. The shop prices a part from past jobs it has run. You choose which of "
     "the listed past jobs the price should lean on. Code does the arithmetic; you write no "
@@ -93,10 +80,6 @@ def _jobs(jobs: Sequence[PastJob]) -> str:
 
 def intake_user(shop: Shop, rfq: Rfq) -> str:
     return _tables(shop) + "\n\n" + _rfq_block(rfq)
-
-
-def router_user(rfq: Rfq, intake: dict[str, object], checks: dict[str, object] | None) -> str:
-    return "Intake: " + _data(intake) + "\nChecks: " + _data(checks) + "\n\n" + _rfq_block(rfq)
 
 
 def estimator_user(request: dict[str, object], jobs: Sequence[PastJob]) -> str:

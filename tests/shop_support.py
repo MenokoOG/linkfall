@@ -7,7 +7,7 @@ from typing import Any
 from linkfall.shop.cases import ShopCase, build_shop_case
 from linkfall.shop.fixture import Shop, load_shop
 from linkfall.shop.names import ShopRole
-from linkfall.shop.prompts import INTAKE_SYSTEM, ROUTER_SYSTEM
+from linkfall.shop.prompts import INTAKE_SYSTEM
 from linkfall.supervisor.modelclient import ModelRequest, ModelResponse
 
 
@@ -201,5 +201,5 @@ class ShopFakeServer:
 
     async def complete(self, request: ModelRequest) -> ModelResponse:
         self.requests.append(request)
-        role = {INTAKE_SYSTEM: "intake", ROUTER_SYSTEM: "router"}.get(request.system, "estimator")
+        role = {INTAKE_SYSTEM: "intake"}.get(request.system, "estimator")
         return ModelResponse(text=self.replies[role], prompt_tokens=30, completion_tokens=9)

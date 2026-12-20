@@ -1,4 +1,4 @@
-"""Whether the shop can make a part. The scripted router uses it; a model router is told it."""
+"""Whether the shop can make a part. Routing uses it."""
 
 from linkfall.shop.envelope import Envelope
 from linkfall.shop.fixture import Capability, Machine

@@ -120,16 +120,6 @@ INTAKE_SCHEMA: dict[str, object] = {
     "additionalProperties": False,
 }
 
-ROUTER_SCHEMA: dict[str, object] = {
-    "type": "object",
-    "properties": {
-        "route": {"type": "string", "enum": [r.value for r in Route]},
-        "reason": {"type": "string", "maxLength": NOTE_MAX_CHARS},
-    },
-    "required": ["route", "reason"],
-    "additionalProperties": False,
-}
-
 
 def estimator_schema(candidate_ids: tuple[str, ...]) -> dict[str, object]:
     """The job ids are an enum of this case's candidates, so the decoder can't invent one."""
