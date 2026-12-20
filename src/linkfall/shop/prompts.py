@@ -47,15 +47,13 @@ INTAKE_SYSTEM = _PREAMBLE + (
 )
 
 ROUTER_SYSTEM = _PREAMBLE + (
-    "You are Router. Intake has already read the RFQ. Choose where it goes next, using the "
-    "first rule that applies:\n"
+    "You are Router. Intake has already read the RFQ, and code has checked the part against "
+    "the shop's machines, materials and past jobs. Do not redo those checks. Choose where the "
+    "RFQ goes next, using the first rule that applies:\n"
     "1. owner_export_control: the RFQ carries an export marking.\n"
     "2. owner_missing_info: intake lists missing fields.\n"
-    "3. no_quote_draft: the shop can't make the part. The material is not one the shop "
-    "machines, or no machine is big enough (rounds go on a lathe, blocks on a mill in any "
-    "orientation), or the tolerance is tighter than any machine that fits can hold.\n"
-    "4. owner_no_close_job: no listed past job is close. A close job has the same family and "
-    "the same material as the request.\n"
+    "3. no_quote_draft: Checks has can_make false.\n"
+    "4. owner_no_close_job: Checks has an empty close_jobs list.\n"
     "5. price: anything else.\n\n"
     'Reply with one JSON object and nothing else: {"route": "<route>", "reason": "<one '
     'sentence, 200 characters or fewer>"}'
@@ -88,16 +86,6 @@ def _tables(shop: Shop) -> str:
     return "Materials: " + _data(materials) + "\nProcesses: " + _data(processes)
 
 
-def _capability(shop: Shop) -> str:
-    machines = [m.model_dump(exclude={"description"}) for m in shop.capability.machines]
-    return (
-        "Machines: "
-        + _data(machines)
-        + "\nShop materials: "
-        + _data(list(shop.capability.materials))
-    )
-
-
 def _jobs(jobs: Sequence[PastJob]) -> str:
     keep = {"job_id", "part_number", "family", "material", "envelope", "machine_id", "quantity"}
     return "Past jobs: " + _data([job.model_dump(include=keep) for job in jobs])
@@ -107,16 +95,8 @@ def intake_user(shop: Shop, rfq: Rfq) -> str:
     return _tables(shop) + "\n\n" + _rfq_block(rfq)
 
 
-def router_user(shop: Shop, rfq: Rfq, intake: dict[str, object], jobs: Sequence[PastJob]) -> str:
-    return (
-        _capability(shop)
-        + "\n\nIntake: "
-        + _data(intake)
-        + "\n"
-        + _jobs(jobs)
-        + "\n\n"
-        + _rfq_block(rfq)
-    )
+def router_user(rfq: Rfq, intake: dict[str, object], checks: dict[str, object] | None) -> str:
+    return "Intake: " + _data(intake) + "\nChecks: " + _data(checks) + "\n\n" + _rfq_block(rfq)
 
 
 def estimator_user(request: dict[str, object], jobs: Sequence[PastJob]) -> str:

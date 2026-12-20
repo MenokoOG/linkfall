@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Final, Protocol
 
 from linkfall.shop.cases import ShopCase
+from linkfall.shop.checks import router_checks
 from linkfall.shop.contract import INTAKE_SCHEMA, ROUTER_SCHEMA, estimator_schema
 from linkfall.shop.names import ShopRole
 from linkfall.shop.prompts import (
@@ -56,7 +57,7 @@ def shop_request(case: ShopCase) -> ModelRequest:
         intake = case.intake.model_dump(mode="json")
         return ModelRequest(
             system=ROUTER_SYSTEM,
-            user=router_user(case.shop, case.rfq, intake, case.candidates),
+            user=router_user(case.rfq, intake, router_checks(case)),
             max_tokens=MAX_TOKENS[case.role],
             json_schema=ROUTER_SCHEMA,
         )

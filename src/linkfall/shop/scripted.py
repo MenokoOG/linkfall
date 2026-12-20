@@ -9,6 +9,7 @@ import re
 
 from linkfall.shop.capability import cant_make_reason
 from linkfall.shop.cases import ShopCase
+from linkfall.shop.checks import close_jobs
 from linkfall.shop.fixture import Shop
 from linkfall.shop.names import Route, ShopRole
 
@@ -119,20 +120,9 @@ def _route(case: ShopCase) -> Route:
     capability = case.shop.capability
     if cant_make_reason(capability, fields.material, fields.envelope, fields.tightest_tolerance_in):
         return Route.NO_QUOTE_DRAFT
-    if not _close(case):
+    if not close_jobs(case):
         return Route.OWNER_NO_CLOSE_JOB
     return Route.PRICE
-
-
-def _close(case: ShopCase) -> list[str]:
-    material = case.fields.material if case.fields else None
-    if material is None and case.intake is not None and case.intake.fields is not None:
-        material = case.intake.fields.material
-    return [
-        job.job_id
-        for job in case.candidates
-        if job.family == case.family and job.material == material
-    ]
 
 
 def _lean_on(case: ShopCase) -> list[str]:
@@ -141,7 +131,7 @@ def _lean_on(case: ShopCase) -> list[str]:
     same = [job.job_id for job in case.candidates if job.part_number == part]
     if same:
         return same
-    close = [job for job in case.candidates if job.job_id in _close(case)]
+    close = [job for job in case.candidates if job.job_id in close_jobs(case)]
     if not close:
         return [case.candidates[0].job_id]
     return [job.job_id for job in close if job.part_number == close[0].part_number]
