@@ -30,4 +30,8 @@ def router_checks(case: ShopCase) -> dict[str, object] | None:
     why_not = cant_make_reason(
         case.shop.capability, fields.material, fields.envelope, fields.tightest_tolerance_in
     )
-    return {"can_make": why_not is None, "why_not": why_not, "has_close_job": bool(close_jobs(case))}
+    return {
+        "can_make": why_not is None,
+        "why_not": why_not,
+        "has_close_job": bool(close_jobs(case)),
+    }
