@@ -53,6 +53,13 @@ export function createApi(fetchFn = (...args) => globalThis.fetch(...args)) {
     range: () => call(fetchFn, 'GET', '/api/range'),
     startRange: (target) => call(fetchFn, 'POST', '/api/range/runs', { target }),
     getRange: (runId) => call(fetchFn, 'GET', `/api/range/runs/${encodeURIComponent(runId)}`),
+    scenarios: () => call(fetchFn, 'GET', '/api/scenarios'),
+    createShopRun: (body) => call(fetchFn, 'POST', '/api/shop/runs', body),
+    getShopRun: (runId) => call(fetchFn, 'GET', `/api/shop/runs/${encodeURIComponent(runId)}`),
+    workRfq: (runId, rfqId) =>
+      call(fetchFn, 'POST', `/api/shop/runs/${encodeURIComponent(runId)}/rfqs/${encodeURIComponent(rfqId)}/work`),
+    decideRfq: (runId, rfqId, decision) =>
+      call(fetchFn, 'POST', `/api/shop/runs/${encodeURIComponent(runId)}/rfqs/${encodeURIComponent(rfqId)}/decision`, { decision }),
     recheckRange: (runId) => call(fetchFn, 'POST', `/api/range/runs/${encodeURIComponent(runId)}/recheck`),
   };
 }

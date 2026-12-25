@@ -22,7 +22,7 @@ const SEED_MAX = 4294967295;
 const backend = await pickBackend();
 const api = createApi(backend.fetchFn);
 const store = createStore({
-  link: 55, mode: 'story', crew: 'scripted', seed: 4217,
+  link: 55, mode: 'story', crew: 'scripted', seed: 4217, scenario: null,
   run: null, health: null, reachable: true, busy: false, error: '',
   turn: emptyTurn(), decision: null, acting: false, message: '', turnError: '',
   rows: [], lines: [], replay: null, replayBusy: false,
@@ -39,6 +39,15 @@ function randomSeed() {
   return crypto.getRandomValues(new Uint32Array(1))[0];
 }
 
+// The mission this page plays, from the server's list of scenarios. Throws when it can't be read.
+async function loadScenario() {
+  const { scenarios } = await api.scenarios();
+  const mission = scenarios.find((entry) => entry.kind === 'mission');
+  if (!mission) throw new ApiError(500, 'The server lists no mission to play.');
+  store.set({ scenario: mission.name });
+  return mission.name;
+}
+
 async function startRun(event) {
   event.preventDefault();
   const { seed, mode, crew } = store.get();
@@ -48,7 +57,8 @@ async function startRun(event) {
   }
   store.set({ busy: true, error: '' });
   try {
-    const run = await api.createRun({ seed, mode, scenario: 'cinder-ward', crew });
+    const scenario = store.get().scenario ?? (await loadScenario());
+    const run = await api.createRun({ seed, mode, scenario, crew });
     stream?.close();
     controller.reset();
     store.set({ run, rows: [], lines: [], replay: null, replayBusy: false });
@@ -136,6 +146,7 @@ function init() {
   });
   render(store.get());
   loadHealth();
+  loadScenario().catch(() => {}); // startRun asks again and shows the error if it still fails
 }
 
 init();

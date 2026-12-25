@@ -50,6 +50,9 @@ h1,h2,h3,p{margin:0}
 .nav{display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap;margin:var(--s-3);padding:14px 22px;border-radius:20px}
 .nav img{height:40px;width:auto}
 .nav .spacer{flex:1}
+.scenarios{display:flex;gap:var(--s-2);flex-wrap:wrap}
+.scenarios a{padding:10px 4px}
+.scenarios a[aria-current="page"]{font-weight:700;text-decoration-thickness:3px;text-underline-offset:6px}
 .chip{padding:6px 14px;border-radius:var(--r-pill);box-shadow:var(--inset-sm);font-size:13px;color:var(--dim)}
 /* the nav sits over the drifting background, where the dim color fell to 4.3:1 at 390 px */
 .nav .chip,.nav .muted{color:var(--ink)}

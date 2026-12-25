@@ -13,7 +13,7 @@ class Entry:
     name: str
     title: str
     summary: str
-    page: str  # a path on this site
+    page: str  # a path on this site; each page links the others in plain HTML
     kind: str  # "mission" plays through the engine; "shop" has its own routes
 
 

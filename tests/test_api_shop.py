@@ -300,3 +300,16 @@ def test_the_shop_log_and_timeout_come_from_the_environment(tmp_path: Path) -> N
     assert settings.shop_db_path == tmp_path / "s.sqlite3"
     assert settings.shop_timeout_s == 30.0
     assert load_config({}).shop_db_path == Path("data/linkfall-shop.sqlite3")
+
+
+def test_every_page_links_each_scenario_the_catalog_lists() -> None:
+    web = Path(__file__).resolve().parents[1] / "src" / "linkfall" / "web"
+    for page in ("index.html", "range.html", "shop.html"):
+        text = (web / page).read_text(encoding="utf-8")
+        nav = text.split('<nav class="scenarios" aria-label="Scenarios">')[1].split("</nav>")[0]
+        for entry in CATALOG:
+            assert f'href="{entry.page}"' in nav, (page, entry.name)
+            assert f">{entry.title}</a>" in nav, (page, entry.name)
+        current = [e.title for e in CATALOG if f'href="{e.page}" aria-current="page"' in nav]
+        expected = {"index.html": ["Cinder Ward"], "shop.html": ["Machine shop"], "range.html": []}
+        assert current == expected[page]

@@ -53,7 +53,7 @@ function scriptsOf(page) {
 }
 
 test('every id a page\'s scripts ask for exists in that page, and no id is used twice', () => {
-  assert.deepEqual([...pages].sort(), ['index.html', 'range.html']);
+  assert.deepEqual([...pages].sort(), ['index.html', 'range.html', 'shop.html']);
   for (const page of pages) {
     const all = [...read(page).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
     const ids = new Set(all);
@@ -100,6 +100,9 @@ test('every page keeps the accessibility basics', () => {
   assert.match(read('index.html'), /role="slider"[^>]*aria-label="Link value"/);
   assert.match(read('range.html'), /<h1\b/);
   assert.match(read('range.html'), /<caption\b/);
+  assert.match(read('shop.html'), /<h1\b/);
+  assert.match(read('shop.html'), /<caption\b/);
+  for (const page of pages) assert.match(read(page), /<nav class="scenarios" aria-label="Scenarios">/, page);
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /:focus-visible/);
 });
