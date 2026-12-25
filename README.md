@@ -197,7 +197,7 @@ Version 1.0.0 was these three milestones, all built:
 
 Version 1.1.0 adds a scripted-only hosted demo that runs in the browser (ADR 0012). The local scripted stack, the in-browser backend, the site build and the deploy workflow are built. The site is live, deployed from `v1.1.0` on 2026-11-25; deploys and rollback are in [docs/runbooks/hosted-demo.md](docs/runbooks/hosted-demo.md).
 
-Version 1.2.0 adds a scenario picker and a second scenario, the machine shop (ADRs 0014 and 0016, both Proposed): an invented shop whose agents work requests for quote while code picks every route and price. It also adds the eval runner (ADR 0013). The shop page ships in the hosted demo with the scripted crew.
+Version 1.2.0 adds a scenario picker and a second scenario, the machine shop (ADRs 0014 and 0016, both Proposed): an invented shop whose agents work requests for quote while code picks every route and price. It also adds the eval runner (ADR 0013). The shop page ships in the hosted demo with the scripted crew. The site was deployed from `v1.2.0` on 2026-12-25.
 
 ### Known limits in version 1
 
