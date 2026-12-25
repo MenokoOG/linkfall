@@ -35,7 +35,7 @@ Serve it under `/linkfall/`, the path Pages uses:
 mkdir -p /tmp/linkfall-site && ln -sfn "$PWD/dist" /tmp/linkfall-site/linkfall && python3 -m http.server -d /tmp/linkfall-site 8080 --bind 127.0.0.1
 ```
 
-Then open http://127.0.0.1:8080/linkfall/ and http://127.0.0.1:8080/linkfall/range.html. Port 8000 is the local stack's, so use another.
+Then open http://127.0.0.1:8080/linkfall/, http://127.0.0.1:8080/linkfall/shop.html and http://127.0.0.1:8080/linkfall/range.html. Port 8000 is the local stack's, so use another.
 
 ## Deploy
 
@@ -53,6 +53,7 @@ The workflow run prints the URL. Expected: https://menokoog.github.io/linkfall/ 
 - The banner reaches "Running in your browser with the scripted crew."
 - A mission plays to an outcome, the log fills, and Replay says "Replay matches".
 - A range run finishes, the report downloads, and Recheck says "The log checks out".
+- On `shop.html` (from the first release that ships it): the Machine shop link opens the page, "Open the inbox" lists 7 requests, the first one works to "Priced" with a two-line quote, and Approve records the decision.
 - The browser console shows no errors and no policy violations.
 
 If any check fails, roll back.

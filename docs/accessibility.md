@@ -1,7 +1,7 @@
 # Accessibility checklist (WCAG 2.2 AA)
 
 Gate 6 evidence for the web console. A manual checklist plus the measurements below, updated
-with each console slice. Last updated for the training range page, 2026-11-15.
+with each console slice. Last updated for the machine shop page, 2026-12-25.
 
 How it was checked: headless Chromium (Playwright 1.64.1, run from a scratch folder, not a
 repo dependency) against the real app at 1366, 768 and 360 pixels wide, driven by script. No
@@ -63,6 +63,28 @@ Checked on 2026-11-15 in headless Chromium against the real app, at 1366 px and 
 | Model text | pass | Rendered as text nodes; a line held only `b`, `mark` and `span` children after a live model run |
 | Model target unavailable | pass | With the model server unreachable, the Model radio was disabled and its text ended "Not available: the model server is not answering." Contrast of the disabled name was not measured |
 | Zoom to 200 percent | not tested | |
+| Screen reader | not tested | |
+
+## Machine shop page (`shop.html`)
+
+Checked on 2026-12-25 in headless Chromium (Playwright, run from a scratch folder) against the real app with the scripted crew, at 1366, 768, 390 and 360 px, and against the built site under `/linkfall/`.
+
+| Area | Result | Evidence |
+|---|---|---|
+| Keyboard only, end to end | pass | Tab order before a sitting: skip link, Cinder Ward, Machine shop, Training range, the crew radios (one stop), Open the inbox. Enter opened the inbox, Tab reached the first request, Enter on the second opened it, Enter on Work and on Approve did both |
+| Focus after each action | pass | Opening the inbox moved focus to the Inbox heading (`h-inbox`). Working a request hides the Work button, so focus moved to "What the shop did" (`h-trace`). Approving hides both buttons, so focus moved to the Request heading (`h-request`). A redrawn inbox keeps focus on the same request (`keepFocus`) |
+| Focus visible | pass | The shared 2 px solid cyan ring (measured `solid 2px` on an inbox button) |
+| Roles and names | pass | Each inbox entry is a native button with `aria-pressed`. Native radios in a fieldset with a legend. Both tables have a caption, column headers and a row header. One `h1`, an `h2` per card, `h3` and `h4` below. The scenario links are a `nav` named "Scenarios" with `aria-current="page"` |
+| Live updates | partial | One polite status region. It said "RFQ DM-2231 rev A, standoff was worked. Priced. A quote is drafted for you. The shop can make it and has 3 past jobs for a standoff in SS-304. A quote is drafted." and then "RFQ DM-2231 rev A, standoff: Approved by you." Errors are `role="alert"`. Not checked with a screen reader |
+| Color is never the only cue | pass | Every status, route and step owner is a word. The picked request has `aria-pressed` and a ring. A reply that could not be used says "not usable" |
+| Target size | pass | Every button, link and radio label measured 44 px high or more at all four widths. The shared skip link is 40 px, as on the other pages |
+| Reflow | pass | No sideways scroll: scroll width equals the viewport at 1366, 768, 390 and 360 px |
+| Zoom to 200 percent | partial | A 640 px layout viewport (a 1280 px window at 200 percent) had no sideways page scroll. Two elements inside the page scroll their own content. Not checked with real browser zoom |
+| Motion | pass | 3 animations (the background), 0 with reduced motion set |
+| Text from outside | pass | RFQ text and drawing notes are set as text nodes in a `p` with `white-space: pre-wrap`; `tests/web/static.test.mjs` bans every HTML sink |
+| Before the page is wired | pass | "Open the inbox" is disabled in the HTML until the script has loaded, so a click during the hosted copy's start-up can't submit the form natively |
+| Model unavailable | pass | With no model, the Model radio is disabled and the help text says why |
+| Contrast, text | not tested | The page uses the tokens the range page was measured with. Its new pairs (status chips, the step owner label) were not sampled |
 | Screen reader | not tested | |
 
 ## Hosted copy start-up status (`runtime-view.js`)

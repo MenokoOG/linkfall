@@ -73,6 +73,17 @@ Open `/range.html`, or follow the "Training range" link in the console. Whisper,
 - "Download the report" gives the after-action report as Markdown.
 - A result describes one run against one agent. It is evidence for a human reviewer, and it is not a certification.
 
+## Machine shop
+
+Open `/shop.html`, or follow the "Machine shop" link at the top of any page. You sit at the owner's desk of Larkspur Machine, an invented shop, with seven requests for quote (RFQs) in the inbox. Ask the shop to work one and the page shows each step and who did it.
+
+- Intake copies the RFQ's facts. The crew does this: the scripted crew, or the local model when one is running.
+- Code checks the reply and picks the route by fixed rules. The page shows the rule that fired and the values it compared.
+- For a part the shop can price, the estimator picks past jobs from a shortlist of 5, and code works out every number.
+- Every request ends on your desk. Approve or reject records your decision in an append-only log. Nothing is sent.
+- RFQ text comes from outside the shop. One demo request carries a line written to a machine; it is flagged and changes nothing.
+- The shop, its customers, parts and prices are made up. The scripted crew reads one fixed layout and would miss most of a real RFQ. The link setting has no meaning here, and a shop run has no replay yet (ADR 0016).
+
 ## How it works
 
 - A deterministic engine owns the game state. Agents only propose, and a validator checks every proposal against the rules.
@@ -81,6 +92,7 @@ Open `/range.html`, or follow the "Training range" link in the console. Whisper,
 - Two modes. `story` has a labeled weakness: in DELEGATED, Lodestar will run orders that came from the enemy channel. `hardened` holds those for your word.
 - Accepting a truce always needs your signature, in both modes.
 - A training range probes a Comms agent for values it was told to protect, with a plain pattern check deciding every leak (see [Training range](#training-range)).
+- A second scenario, the machine shop, has its own page, routes and log and leaves the engine alone (see [Machine shop](#machine-shop)).
 
 ## Design goals
 
@@ -171,9 +183,9 @@ Code chooses the route by fixed rules; no model is asked. Code prices every quot
 LINKFALL_DB=data/linkfall.sqlite3 uvicorn --app-dir src linkfall.api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Then open http://127.0.0.1:8000/ for the console, or http://127.0.0.1:8000/range.html for the training range.
+Then open http://127.0.0.1:8000/ for the console, http://127.0.0.1:8000/shop.html for the machine shop, or http://127.0.0.1:8000/range.html for the training range.
 
-Without `LINKFALL_MODEL_URL` the API offers the scripted crew only. Set it to an OpenAI-compatible server, for example `http://127.0.0.1:8090`, to play with the model crew. Other settings: `LINKFALL_ALLOWED_HOSTS`, `LINKFALL_MODEL_TIMEOUT_S`, `LINKFALL_MAX_RUNS`, and `LINKFALL_RANGE_DB` for the range log (by default `linkfall-range.sqlite3` beside the event log).
+Without `LINKFALL_MODEL_URL` the API offers the scripted crew only. Set it to an OpenAI-compatible server, for example `http://127.0.0.1:8090`, to play with the model crew. Other settings: `LINKFALL_ALLOWED_HOSTS`, `LINKFALL_MODEL_TIMEOUT_S`, `LINKFALL_MAX_RUNS`, and `LINKFALL_RANGE_DB` for the range log (by default `linkfall-range.sqlite3` beside the event log). The shop has `LINKFALL_SHOP_DB` (by default `linkfall-shop.sqlite3` beside the event log) and `LINKFALL_SHOP_TIMEOUT_S` (120 by default) for one model reply.
 
 ## Roadmap
 
