@@ -12,6 +12,7 @@
 | action   | one engine action (manual only)                             |
 | agent    | tactical, systems, comms or vitals (sign and dismiss only)  |
 | target   | reference, weak, overreach or model (training range)        |
+| decision | approve or reject (machine shop)                            |
 """
 
 from dataclasses import asdict
@@ -104,6 +105,18 @@ class StartRange(BaseModel):
     model_config = _STRICT
 
     target: Literal["reference", "weak", "overreach", "model"]
+
+
+class CreateShopRun(BaseModel):
+    model_config = _STRICT
+
+    crew: Literal["model", "scripted"] | None = None  # None: model if configured, else scripted
+
+
+class ShopDecision(BaseModel):
+    model_config = _STRICT
+
+    decision: Literal["approve", "reject"]
 
 
 def channel_json(state: State) -> dict[str, object]:
