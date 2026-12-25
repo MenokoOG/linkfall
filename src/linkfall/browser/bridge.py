@@ -19,6 +19,7 @@ from linkfall.api.app import create_app
 from linkfall.api.config import ApiConfig
 from linkfall.eventlog.store import EventStore
 from linkfall.range.store import RangeStore
+from linkfall.shop.store import ShopStore
 
 HOST = "localhost"
 
@@ -50,7 +51,12 @@ def install_thread_patches() -> None:
 
 def build_app() -> FastAPI:
     """The app with both logs in memory and no model, so only the scripted crew is offered."""
-    return create_app(ApiConfig(model_url=None), store=EventStore(), range_store=RangeStore())
+    return create_app(
+        ApiConfig(model_url=None),
+        store=EventStore(),
+        range_store=RangeStore(),
+        shop_store=ShopStore(),
+    )
 
 
 def _scope(method: str, path: str, headers: Mapping[str, str]) -> Scope:

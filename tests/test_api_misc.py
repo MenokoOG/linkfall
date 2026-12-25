@@ -16,6 +16,7 @@ from linkfall.api.config import ConfigError, load_config
 from linkfall.api.logs import JsonFormatter, configure_logging, request_id
 from linkfall.eventlog.store import EventStore
 from linkfall.range.store import RangeStore
+from linkfall.shop.store import ShopStore
 
 
 def test_config_defaults_and_overrides() -> None:
@@ -124,7 +125,7 @@ def test_configure_logging_installs_one_json_handler() -> None:
 @pytest.fixture
 def live_server() -> Iterator[int]:
     settings = config(allowed_hosts=("127.0.0.1", "localhost"))
-    app = create_app(settings, store=EventStore(), range_store=RangeStore())
+    app = create_app(settings, store=EventStore(), range_store=RangeStore(), shop_store=ShopStore())
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=0, log_level="warning"))
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()

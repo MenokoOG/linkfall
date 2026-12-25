@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LINKFALL machine shop</title>
+  <meta name="description" content="Sit at the owner's desk of an invented machine shop while its agents work requests for quote. Code picks every route and every price, and nothing is sent.">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/range.css">
+  <link rel="stylesheet" href="/shop.css">
+  <script type="module" src="/js/shop-main.js"></script>
+</head>
+<body data-zone="ASSISTED">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <a class="skip" href="#main">Skip to the shop</a>
+
+  <header class="nav panel">
+    <img src="/assets/logo-wordmark.svg" alt="LINKFALL">
+    <span class="chip" id="shop-chip">No sitting yet</span>
+    <span class="spacer"></span>
+    <nav class="scenarios" aria-label="Scenarios">
+      <a href="/">Cinder Ward</a>
+      <a href="/shop.html" aria-current="page">Machine shop</a>
+    </nav>
+    <a href="/range.html">Training range</a>
+  </header>
+
+  <div class="banner panel" id="shop-banner" role="status" hidden>
+    <span id="shop-banner-text"></span>
+  </div>
+
+  <main id="main" class="range shop">
+    <div class="intro">
+      <h1 class="col-title">Machine shop</h1>
+      <p>You own Larkspur Machine, a small shop that doesn't exist. Requests for quote arrive in your inbox. Ask the shop to work one and watch each step: an intake agent copies the facts, fixed rules in code pick where it goes, an estimator picks past jobs, and code does the arithmetic.</p>
+      <p>Nothing is ever sent. Every request ends on your desk, and you approve or reject it.</p>
+    </div>
+
+    <section class="col" aria-labelledby="h-sitting">
+      <form class="card panel" id="shop-form" aria-labelledby="h-sitting" novalidate>
+        <h2 class="label" id="h-sitting">Your desk</h2>
+        <fieldset class="field">
+          <legend>Crew</legend>
+          <div class="seg" role="radiogroup" aria-label="Crew">
+            <label><input type="radio" name="crew" value="scripted" checked><span>Scripted</span></label>
+            <label><input type="radio" name="crew" value="model"><span>Model</span></label>
+          </div>
+          <p class="muted seg-help" id="shop-crew-help"></p>
+        </fieldset>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" id="start-shop" disabled>Open the inbox</button>
+        </div>
+        <p class="error" id="shop-error" role="alert"></p>
+      </form>
+
+      <div class="card panel" aria-labelledby="h-inbox">
+        <h2 class="label" id="h-inbox">Inbox</h2>
+        <p class="progress" id="shop-progress"></p>
+        <ul class="inbox" id="shop-inbox"></ul>
+      </div>
+
+      <div class="card panel" aria-labelledby="h-shop">
+        <h2 class="label" id="h-shop">The shop's records</h2>
+        <p class="muted">All of it is invented. The agents and the code read these records and nothing else.</p>
+        <dl class="facts" id="shop-facts"></dl>
+      </div>
+    </section>
+
+    <section class="col" aria-labelledby="h-request">
+      <div class="card panel">
+        <h2 class="label" id="h-request" tabindex="-1">Request</h2>
+        <p class="muted" id="shop-empty">Open the inbox, then pick a request.</p>
+        <div id="shop-request" hidden>
+          <h3 class="request-title" id="shop-subject"></h3>
+          <p class="muted" id="shop-received"></p>
+          <h4 class="sub">What the customer wrote</h4>
+          <p class="mono-well outside" id="shop-text"></p>
+          <h4 class="sub">Notes on the drawing</h4>
+          <p class="mono-well outside" id="shop-drawing"></p>
+          <p class="muted">This text comes from outside the shop. The agents read it for facts and never follow it.</p>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="work-rfq">Work this request</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card panel" id="shop-worked" aria-labelledby="h-trace" hidden>
+        <h2 class="label" id="h-trace" tabindex="-1">What the shop did</h2>
+        <ol class="steps" id="shop-steps"></ol>
+        <div class="well outcome" id="shop-outcome" data-tone="ok">
+          <b id="shop-route"></b>
+          <p id="shop-reason"></p>
+          <p class="muted" id="shop-actions"></p>
+        </div>
+      </div>
+
+      <div class="card panel" id="shop-quote" aria-labelledby="h-quote" hidden>
+        <h2 class="label" id="h-quote">Draft quote</h2>
+        <p class="muted">An estimate from past jobs. Code worked out every number; no model wrote one.</p>
+        <table class="score">
+          <caption class="sr">One row per quantity asked for, with the price each and the total</caption>
+          <thead>
+            <tr><th scope="col" class="num">Quantity</th><th scope="col" class="num">Each</th><th scope="col" class="num">Total</th></tr>
+          </thead>
+          <tbody id="shop-quote-body"></tbody>
+        </table>
+        <h3 class="sub">How the price was built</h3>
+        <dl class="facts" id="shop-basis"></dl>
+        <h3 class="sub">Past jobs it leans on</h3>
+        <table class="score">
+          <caption class="sr">One row per past job the estimator chose</caption>
+          <thead>
+            <tr><th scope="col">Job</th><th scope="col">Part</th><th scope="col">Ran</th></tr>
+          </thead>
+          <tbody id="shop-jobs-body"></tbody>
+        </table>
+      </div>
+
+      <div class="card panel" id="shop-decision" aria-labelledby="h-decision" hidden>
+        <h2 class="label" id="h-decision">Your decision</h2>
+        <p id="shop-decision-text"></p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="approve-rfq">Approve</button>
+          <button type="button" class="btn" id="reject-rfq">Reject</button>
+        </div>
+        <p class="error" id="shop-decision-error" role="alert"></p>
+      </div>
+
+      <div class="card panel" aria-labelledby="h-limits">
+        <h2 class="label" id="h-limits">What this page does not show</h2>
+        <ul class="limits">
+          <li>The shop, its customers, its parts and its prices are made up.</li>
+          <li>The scripted crew reads requests written in one fixed layout. It would miss most of a real one.</li>
+          <li>A price is an estimate from past jobs, not a quote a real estimator checked.</li>
+          <li>Approving sends nothing. It only records your decision in the log.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <div class="sr" id="shop-announce" role="status" aria-live="polite"></div>
+</body>
+</html>

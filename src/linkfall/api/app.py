@@ -9,7 +9,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.staticfiles import StaticFiles
 
-from linkfall.api import routes_pilot, routes_range, routes_run
+from linkfall.api import routes_pilot, routes_range, routes_run, routes_shop
 from linkfall.api.config import ApiConfig
 from linkfall.api.registry import HealthyModelClient, Registry
 from linkfall.api.requestlog import ErrorBoundaryMiddleware, RequestContextMiddleware
@@ -18,6 +18,8 @@ from linkfall.eventlog.store import EventStore, RunNotFoundError
 from linkfall.policy.zones import PolicyError
 from linkfall.range.runner import RangeService
 from linkfall.range.store import RangeStore
+from linkfall.shop.service import ShopService
+from linkfall.shop.store import ShopStore
 from linkfall.supervisor.http_client import HttpModelClient
 from linkfall.supervisor.run import SupervisorError
 
@@ -54,6 +56,7 @@ def create_app(
     store: EventStore | None = None,
     model_client: HealthyModelClient | None = None,
     range_store: RangeStore | None = None,
+    shop_store: ShopStore | None = None,
 ) -> FastAPI:
     app = FastAPI(
         title="LINKFALL", docs_url=None, redoc_url=None, openapi_url=None
@@ -69,6 +72,9 @@ def create_app(
     app.state.registry = Registry(config, event_store, client)
     app.state.range_store = range_log
     app.state.range = RangeService(range_log, client, config.budgets)
+    app.state.shop = ShopService(
+        shop_store or ShopStore(config.shop_db_path), client, config.shop_timeout_s
+    )
 
     app.add_exception_handler(StarletteHTTPException, _http_error)
     app.add_exception_handler(HTTPException, _http_error)
@@ -82,6 +88,7 @@ def create_app(
     app.include_router(routes_run.router)
     app.include_router(routes_pilot.router)
     app.include_router(routes_range.router)
+    app.include_router(routes_shop.router)
     if WEB_DIR.is_dir():
         app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")
 

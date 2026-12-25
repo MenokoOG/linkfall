@@ -124,7 +124,7 @@ def test_pages_get_relative_paths_the_policy_and_the_switch(
 ) -> None:
     out = tmp_path / "dist"
     run_build(fake, out)
-    for page in ("index.html", "range.html"):
+    for page in ("index.html", "range.html", "shop.html"):
         text = (out / page).read_text()
         assert '<meta name="linkfall-backend" content="browser">' in text
         assert f'content="{bp.meta_policy()}"' in text

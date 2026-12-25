@@ -1,0 +1,39 @@
+/* The machine shop page. Tokens and shared parts come from styles.css and range.css. */
+.intro p + p{margin-top:0}
+
+/* inbox: real buttons, so each request is one tab stop and the pick is never color alone */
+.inbox{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.inbox-item{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;min-height:44px;padding:12px 16px;border:0;border-radius:18px;background:transparent;color:var(--ink);font:inherit;text-align:left;box-shadow:var(--inset-sm);cursor:pointer}
+.inbox-item b{font-size:15px;overflow-wrap:anywhere}
+.inbox-item small{grid-column:1;color:var(--dim);font-size:13px}
+.inbox-item .chip-sm{grid-row:1;grid-column:2;align-self:start;color:var(--ink)}
+.inbox-item[aria-pressed="true"]{box-shadow:0 0 0 2px var(--cyan),var(--inset-sm)}
+.inbox-item[data-tone="ok"] .chip-sm{color:var(--cyan-light)}
+.inbox-item[data-tone="bad"] .chip-sm{color:var(--flare-light)}
+.inbox-item[data-tone="wait"] .chip-sm{font-weight:700}
+
+.request-title{font-size:20px;margin-top:10px;overflow-wrap:anywhere}
+.sub{margin-top:18px;font-size:14px;font-weight:700}
+.outside{margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.outside + .muted{margin-top:10px}
+
+/* the trace */
+.steps{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:step}
+.step{padding:14px 16px;border-radius:18px;box-shadow:var(--inset-sm);counter-increment:step}
+.step h3{font-size:16px}
+.step h3::before{content:counter(step) ". "}
+.step-by{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--cyan-light)}
+.step[data-by="code"] .step-by{color:var(--ink)}
+.step[data-ok="false"] .step-by{color:var(--flare-light)}
+.step p{margin-top:8px;font-size:14px}
+.step .facts{margin-top:10px}
+.step-flag{font-weight:700;color:var(--flare-light)}
+.outcome{margin-top:16px;padding:16px 18px;font-size:15px}
+.outcome b{display:block;font-size:18px;color:var(--cyan-light)}
+.outcome[data-tone="bad"] b{color:var(--flare-light)}
+.outcome p{margin-top:6px}
+.score td.num,.score th.num{text-align:right}
+.score td.num,.score tbody th.num{font-family:var(--mono)}
+#shop-decision-text{margin-top:10px;font-size:15px}
+
+@media (max-width:480px){.fact{flex-direction:column;gap:2px}}

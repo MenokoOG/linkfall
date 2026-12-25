@@ -30,7 +30,7 @@ PACKAGE = ROOT / "src" / "linkfall"
 RUNTIME = ROOT / "pages" / "runtime.json"
 REQUIREMENTS = ROOT / "requirements.txt"
 MARKER = ".linkfall-pages"  # marks a folder this script made, so it may replace it
-PAGES = ("index.html", "range.html")
+PAGES = ("index.html", "range.html", "shop.html")
 BACKEND_META = '<meta name="linkfall-backend" content="browser">'
 _SHA = re.compile(r"[0-9a-f]{64}")
 _PIN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\s\\;]+)")

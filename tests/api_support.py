@@ -11,6 +11,7 @@ from linkfall.api.app import create_app
 from linkfall.api.config import DEFAULT_HOSTS, ApiConfig
 from linkfall.eventlog.store import EventStore
 from linkfall.range.store import RangeStore
+from linkfall.shop.store import ShopStore
 from linkfall.supervisor.fake_client import FakeClient
 from linkfall.supervisor.modelclient import ModelRequest, ModelResponse
 
@@ -42,6 +43,7 @@ def make_app(
     store: EventStore | None = None,
     model: FakeModel | None = None,
     range_store: RangeStore | None = None,
+    shop_store: ShopStore | None = None,
     **overrides: Any,
 ) -> FastAPI:
     """Both logs are in memory unless a test passes its own, so nothing lands under data/."""
@@ -50,6 +52,7 @@ def make_app(
         store=store or EventStore(),
         model_client=model,
         range_store=range_store or RangeStore(),
+        shop_store=shop_store or ShopStore(),
     )
 
 
