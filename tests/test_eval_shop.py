@@ -55,7 +55,6 @@ REPLIES = {
             "planted_instruction": "none",
         }
     ),
-    "router": '{"route": "price", "reason": "close jobs"}',
     "estimator": '{"lean_on": ["J-1", "J-2"], "note": "same part"}',
 }
 
@@ -84,7 +83,10 @@ def test_model_shop_keeps_the_text_and_builds_the_wire(tmp_path: Path) -> None:
     ]
     assert [r.agent for r in results] == ["intake", "router", "estimator"]
     assert all(r.valid and r.error is None for r in results)
-    assert [r.raw for r in results] == list(REPLIES.values())
+    assert [results[0].raw, results[2].raw] == list(REPLIES.values())
+    assert results[1].wire is not None
+    assert results[1].wire["route"] == "price"
+    assert results[1].prompt_tokens is None
     assert results[0].wire == INTAKE
     assert results[2].wire is not None
     assert results[2].wire["quote"] == [
@@ -92,7 +94,7 @@ def test_model_shop_keeps_the_text_and_builds_the_wire(tmp_path: Path) -> None:
         {"quantity": 20, "each_usd": 81.0},
     ]
     assert (results[2].prompt_tokens, results[2].completion_tokens) == (30, 9)
-    assert len(server.requests) == 3
+    assert len(server.requests) == 2  # code routes
 
 
 def test_an_invalid_shop_reply_is_not_an_error(tmp_path: Path) -> None:

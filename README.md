@@ -163,7 +163,7 @@ python scripts/gullveig_eval.py --inputs ../cases/shop-inputs.jsonl --out ../cas
   --scripted --shop ../cases/shop-fixture
 ```
 
-Code prices every quote from the past jobs the estimator picks; no model writes a number. Nothing is sent: every route ends with the owner. A shop run writes `gullveig-results/2`, which also pins the hash of the fixture folder, so a score can't be made against other shop records. The role and route names are proposals until the scenario spec is read.
+Code chooses the route by fixed rules; no model is asked. Code prices every quote from the past jobs the estimator picks; no model writes a number. Nothing is sent: every route ends with the owner. A shop run writes `gullveig-results/2`, which also pins the hash of the fixture folder, so a score can't be made against other shop records. The role and route names are proposals until the scenario spec is read.
 
 ### Run the API
 

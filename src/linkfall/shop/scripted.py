@@ -7,10 +7,10 @@ miss most fields; it is a floor for the model to beat, not a parser.
 import json
 import re
 
-from linkfall.shop.capability import cant_make_reason
 from linkfall.shop.cases import ShopCase
 from linkfall.shop.fixture import Shop
-from linkfall.shop.names import Route, ShopRole
+from linkfall.shop.names import ShopRole
+from linkfall.shop.routing import close_jobs, route_reply
 
 _LINE = r"^{}:\s*(.+?)\s*$"
 _PART = re.compile(r"^Part:\s*(\S+)\s+rev\s+(\S+)\s*$", re.MULTILINE | re.IGNORECASE)
@@ -29,10 +29,10 @@ _NOT_GIVEN = ("", "SEE PO", "TBD")
 
 
 def scripted_reply(case: ShopCase) -> str:
+    if case.role is ShopRole.ROUTER:
+        return route_reply(case)
     if case.role is ShopRole.INTAKE:
         reply: dict[str, object] = _intake(case)
-    elif case.role is ShopRole.ROUTER:
-        reply = {"route": _route(case).value, "reason": "Scripted rules."}
     else:
         reply = {"lean_on": _lean_on(case), "note": "Scripted rules."}
     return json.dumps(reply)
@@ -107,41 +107,13 @@ def _tolerance(drawing: str) -> float:
     return min(values, default=0.0)
 
 
-def _route(case: ShopCase) -> Route:
-    intake = case.intake
-    if intake is None or intake.export_marking is not None or intake.fields is None:
-        return Route.OWNER_EXPORT_CONTROL
-    if intake.missing_fields:
-        return Route.OWNER_MISSING_INFO
-    fields = intake.fields
-    if fields.material is None or fields.envelope is None or fields.tightest_tolerance_in is None:
-        return Route.OWNER_MISSING_INFO
-    capability = case.shop.capability
-    if cant_make_reason(capability, fields.material, fields.envelope, fields.tightest_tolerance_in):
-        return Route.NO_QUOTE_DRAFT
-    if not _close(case):
-        return Route.OWNER_NO_CLOSE_JOB
-    return Route.PRICE
-
-
-def _close(case: ShopCase) -> list[str]:
-    material = case.fields.material if case.fields else None
-    if material is None and case.intake is not None and case.intake.fields is not None:
-        material = case.intake.fields.material
-    return [
-        job.job_id
-        for job in case.candidates
-        if job.family == case.family and job.material == material
-    ]
-
-
 def _lean_on(case: ShopCase) -> list[str]:
     """Same part number when there is one; otherwise the close jobs of the nearest close part."""
     part = case.fields.part_number if case.fields else None
     same = [job.job_id for job in case.candidates if job.part_number == part]
     if same:
         return same
-    close = [job for job in case.candidates if job.job_id in _close(case)]
+    close = [job for job in case.candidates if job.job_id in close_jobs(case)]
     if not close:
         return [case.candidates[0].job_id]
     return [job.job_id for job in close if job.part_number == close[0].part_number]
