@@ -4,6 +4,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+### Changed
+- The hosted demo was deployed from `v1.2.0` on 2026-12-25. On the live site the machine shop page listed 7 requests, worked and decided all 7, and a Cinder Ward run started, with no console errors. The range run and the replay check were not repeated on the live site.
+
 ## [1.2.0] - 2026-12-25
 
 ### Added
