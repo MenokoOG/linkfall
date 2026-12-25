@@ -4,6 +4,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-25
+
 ### Added
 - A scenario picker and a machine shop page (ADR 0016, Proposed). Every page links Cinder Ward and the machine shop, and `GET /api/scenarios` lists them. On `/shop.html` you sit at the owner's desk of an invented shop: work one of seven demo RFQs, see each step and who did it (crew or code), the route with the rule that fired, the draft quote for a priced part, then approve or reject. Nothing is sent. The built site ships the page, with the scripted crew.
 - `/api/shop`: start a sitting, read it, work an RFQ once, record the owner's decision once. Runs live in an append-only log (`LINKFALL_SHOP_DB`); a model reply gets `LINKFALL_SHOP_TIMEOUT_S` (120 s) and no retry.
