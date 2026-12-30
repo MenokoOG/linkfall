@@ -4,6 +4,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+### Fixed
+- `LINKFALL_SHOP_TIMEOUT_S` and `LINKFALL_MODEL_TIMEOUT_S` count above 60 seconds too. The model client kept its own 60 second socket limit, so a slow local model on the shop page ended in "cannot reach the model server" while it was still working.
+
 ### Changed
 - The hosted demo was deployed from `v1.2.0` on 2026-12-25. On the live site the machine shop page listed 7 requests, worked and decided all 7, and a Cinder Ward run started, with no console errors. The range run and the replay check were not repeated on the live site.
 

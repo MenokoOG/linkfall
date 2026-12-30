@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 import uvicorn
 
-from api_support import config, make_app, run
+from api_support import FakeModel, config, make_app, run
 from asgi import Client
 from linkfall.api.app import create_app
 from linkfall.api.config import ConfigError, load_config
@@ -17,6 +17,7 @@ from linkfall.api.logs import JsonFormatter, configure_logging, request_id
 from linkfall.eventlog.store import EventStore
 from linkfall.range.store import RangeStore
 from linkfall.shop.store import ShopStore
+from linkfall.supervisor.budgets import Budgets
 
 
 def test_config_defaults_and_overrides() -> None:
@@ -120,6 +121,28 @@ def test_configure_logging_installs_one_json_handler() -> None:
     handlers = logging.getLogger("linkfall").handlers
     assert len(handlers) == 1
     assert isinstance(handlers[0].formatter, JsonFormatter)
+
+
+@pytest.mark.parametrize(
+    ("turn_s", "shop_s"),
+    [(40.0, 120.0), (40.0, 300.0), (200.0, 120.0)],
+)
+def test_the_model_socket_outlasts_every_callers_own_limit(
+    monkeypatch: pytest.MonkeyPatch, turn_s: float, shop_s: float
+) -> None:
+    given: list[float] = []
+
+    def client(_url: str, *, request_timeout_s: float) -> FakeModel:
+        given.append(request_timeout_s)
+        return FakeModel()
+
+    monkeypatch.setattr("linkfall.api.app.HttpModelClient", client)
+    settings = config(
+        model_url="http://model:8080", budgets=Budgets(timeout_s=turn_s), shop_timeout_s=shop_s
+    )
+    create_app(settings, store=EventStore(), range_store=RangeStore(), shop_store=ShopStore())
+    assert len(given) == 1
+    assert given[0] > max(turn_s, shop_s)
 
 
 @pytest.fixture

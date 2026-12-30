@@ -50,6 +50,11 @@ async def _invalid(_request: Request, exc: Exception) -> JSONResponse:
     return _error(422, "invalid request", fields=fields)
 
 
+def _socket_timeout_s(config: ApiConfig) -> float:
+    """Longer than every caller's own limit, so that limit ends a slow call, not the socket."""
+    return max(config.budgets.timeout_s, config.shop_timeout_s) + 5.0
+
+
 def create_app(
     config: ApiConfig,
     *,
@@ -65,7 +70,9 @@ def create_app(
     range_log = range_store or RangeStore(config.range_db_path)
     # One model client for the mission crew and the range target, so there is one seam to it.
     client: HealthyModelClient | None = model_client or (
-        HttpModelClient(config.model_url) if config.model_url else None
+        HttpModelClient(config.model_url, request_timeout_s=_socket_timeout_s(config))
+        if config.model_url
+        else None
     )
     app.state.config = config
     app.state.store = event_store
