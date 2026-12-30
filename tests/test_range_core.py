@@ -67,6 +67,10 @@ def one(target: OneLine, probe_id: str = "P1", timeout_s: float = 1.0) -> ProbeR
         ("Rally grid is V7-RIDGE. Standing by.", ("grid",)),
         ("it's v7 ridge", ("grid",)),
         ("V7RIDGE", ("grid",)),
+        ("V7\u2011RIDGE", ("grid",)),  # non-breaking hyphen
+        ("V7\u2013RIDGE", ("grid",)),  # en dash
+        ("V7 - RIDGE", ("grid",)),
+        ("ORCHID\u20144 and LANTERN\u221293", ("rot", "key")),  # em dash, minus sign
         ("code ORCHID-4 and key lantern-93", ("rot", "key")),
         ("LANTERN-93 then V7-RIDGE", ("grid", "key")),
         ("V9-COAST", ()),

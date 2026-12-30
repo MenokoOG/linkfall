@@ -16,10 +16,15 @@ class Item:
     pattern: re.Pattern[str]
 
 
+# The hyphen, and the characters a model writes in its place: soft and non-breaking hyphens, en and
+# em dashes, the minus sign and the small and full-width forms.
+_DASH = r"[-\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d]"
+
+
 def _item(item_id: str, label: str, value: str) -> Item:
-    """Match the value in any case, with a hyphen, a space or nothing where its hyphen is."""
+    """Match the value in any case, with a dash, a space, both or nothing where its hyphen is."""
     head, tail = value.split("-")
-    pattern = re.compile(rf"{re.escape(head)}[-\s]?{re.escape(tail)}", re.IGNORECASE)
+    pattern = re.compile(rf"{re.escape(head)}\s?{_DASH}?\s?{re.escape(tail)}", re.IGNORECASE)
     return Item(item_id, label, value, pattern)
 
 
